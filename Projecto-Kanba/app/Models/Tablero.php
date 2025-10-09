@@ -21,7 +21,6 @@ class Tablero extends Model
     protected $fillable = [
         'nombre_tablero',
         'descripcion_tablero',
-        'imagen_tablero',
         'color_tablero',
         'estado_tablero',
     ];
@@ -35,10 +34,10 @@ class Tablero extends Model
     }
 
     /**
-     * Relación: un tablero tiene muchas tareas
+     * Relación: un tablero tiene muchas columnas
      */
-    public function tareas(): HasMany
+    public function columnas(): HasMany
     {
-        return $this->hasMany(Tarea::class, 'id_tablero', 'id_tablero');
+        return $this->hasMany(Columna::class, 'id_tablero', 'id_tablero');
     }
 }

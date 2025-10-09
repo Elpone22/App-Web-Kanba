@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Columna;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+
 
 class Tarea extends Model
 {
@@ -26,7 +29,7 @@ class Tarea extends Model
         'asignado_a',
         'porcentaje_avance',
         'prioridad',
-        'id_tablero',
+        'id_columna',
     ];
 
     protected $casts = [
@@ -44,10 +47,10 @@ class Tarea extends Model
     }
 
     /**
-     * Relación: una tarea pertenece a un tablero
+     * Relación: una tarea pertenece a una columna
      */
-    public function tablero(): BelongsTo
+    public function columna(): BelongsTo
     {
-        return $this->belongsTo(Tablero::class, 'id_tablero', 'id_tablero');
+        return $this->belongsTo(Columna::class, 'id_columna', 'id_columna');
     }
 }

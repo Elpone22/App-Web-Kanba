@@ -46,7 +46,7 @@ class TareaController extends Controller
             'asignado_a' => ['required', 'string', 'max:255'],
             'porcentaje_avance' => ['nullable', 'integer', 'between:0,100'],
             'prioridad' => ['required', Rule::in(['bajo','medio','alto','extremo'])],
-            'id_tablero' => ['required', 'integer', 'exists:tablero,id_tablero'],
+            'id_columna' => ['required', 'integer', 'exists:columnas,id_columna'],
         ]);
 
         $tarea = Tarea::create($data);
@@ -54,7 +54,7 @@ class TareaController extends Controller
             'success' => true,
             'message' => 'Tarea creada correctamente',
             'data' => $tarea,
-        ], 200);
+        ], 201);
     }
 
     /**
@@ -83,7 +83,7 @@ class TareaController extends Controller
             'asignado_a' => ['sometimes', 'required', 'string', 'max:255'],
             'porcentaje_avance' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
             'prioridad' => ['sometimes', 'required', Rule::in(['bajo','medio','alto','extremo'])],
-            'id_tablero' => ['sometimes', 'required', 'integer', 'exists:tablero,id_tablero'],
+            'id_columna' => ['sometimes', 'required', 'integer', 'exists:columnas,id_columna'],
         ]);
 
         $tarea->update($data);

@@ -16,7 +16,6 @@ return new class extends Migration
             $table->id('id_tablero');
             $table->string('nombre_tablero');
             $table->string('descripcion_tablero');
-            $table->string('imagen_tablero');
             $table->string('color_tablero');
             $table->string('estado_tablero');
             $table->timestamps();

@@ -56,7 +56,6 @@ class TableroController extends Controller
             $validacion = Validator::make($request->all(), [
                 'nombre_tablero' => 'required|string|max:255',
                 'descripcion_tablero' => 'nullable|string',
-                'imagen_tablero' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
                 'color_tablero' => 'nullable|string|max:50',
                 'estado_tablero' => 'nullable|string|max:50',
             ]);
@@ -67,18 +66,8 @@ class TableroController extends Controller
                     'data' => $validacion->messages()
                 ], 400);
             }
-
-            // Manejo de la imagen
-            $imagenNombre = null;
-            if ($request->hasFile('imagen_tablero')) {
-                $imagen = $request->file('imagen_tablero');
-                $imagenNombre = time() . '_' . $imagen->getClientOriginalName();
-                $imagen->move(public_path('storage'), $imagenNombre);
-            }
-
-            // Creación del tablero
-            $tablero = Tablero::create(array_merge($request->except('imagen_tablero'), ['imagen_tablero' => $imagenNombre]));
-
+            
+            Tablero::create($request->all());
             return response()->json([
                 'code' => 200,
                 'data' => 'Tablero insertado'
@@ -124,7 +113,6 @@ class TableroController extends Controller
             $validacion = Validator::make($request->all(), [
                 'nombre_tablero' => 'sometimes|required|string|max:255',
                 'descripcion_tablero' => 'nullable|string',
-                'imagen_tablero' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
                 'color_tablero' => 'nullable|string|max:50',
                 'estado_tablero' => 'nullable|string|max:50',
             ]);
@@ -135,26 +123,8 @@ class TableroController extends Controller
                     'data' => $validacion->messages()
                 ], 400);
             }
-
-            // Manejo de la imagen si se sube una nueva
-            if ($request->hasFile('imagen_tablero')) {
-                // Eliminar la imagen anterior si existe
-                if ($tablero->imagen_tablero && file_exists(public_path('storage/' . $tablero->imagen_tablero))) {
-                    unlink(public_path('storage/' . $tablero->imagen_tablero));
-                }
-
-                // Guardar la nueva imagen
-                $imagen = $request->file('imagen_tablero');
-                $imagenNombre = time() . '_' . $imagen->getClientOriginalName();
-                $imagen->move(public_path('storage'), $imagenNombre);
-
-                // Actualizar el nombre de la imagen en los datos a actualizar
-                $tablero->imagen_tablero = $imagenNombre;
-            }
-
-            // Actualizar los demás campos
-            $tablero->update($request->except('imagen_tablero'));
-
+            
+            $tablero->update($request->all());  
             return response()->json([
                 'code' => 200,
                 'data' => 'Tablero actualizado'
@@ -173,12 +143,6 @@ class TableroController extends Controller
     public function destroy(Tablero $tablero)
     {
         try {
-            // Eliminar la imagen asociada si existe
-            if ($tablero->imagen_tablero && file_exists(public_path('storage/' . $tablero->imagen_tablero))) {
-                unlink(public_path('storage/' . $tablero->imagen_tablero));
-            }
-
-            // Eliminar el tablero
             $tablero->delete();
 
             return response()->json([
