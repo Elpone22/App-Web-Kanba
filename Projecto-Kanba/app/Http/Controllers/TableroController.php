@@ -16,28 +16,14 @@ class TableroController extends Controller
     {
         try {
             $tableros = Tablero::query()
+                ->with('columnas')
                 ->latest('id_tablero')
                 ->get();
-
-            if ($tableros->count() > 0) {
-                // Convertir el nombre de la imagen en una URL completa
-                $tableros->transform(function ($tablero) {
-                    if ($tablero->imagen_tablero) {
-                        $tablero->imagen_tablero = url('storage/' . $tablero->imagen_tablero);
-                    }
-                    return $tablero;
-                });
 
                 return response()->json([
                     'code' => 200,
                     'data' => $tableros
                 ], 200);
-            } else {
-                return response()->json([
-                    'code' => 200,
-                    'data' => 'No hay tableros aun'
-                ], 200);
-            }
         } catch (\Throwable $th) {
             return response()->json([
                 'code' => 500,
@@ -54,8 +40,7 @@ class TableroController extends Controller
         try {
             // Validación de los datos, incluyendo la imagen
             $validacion = Validator::make($request->all(), [
-                'nombre_tablero' => 'required|string|max:255',
-                'descripcion_tablero' => 'nullable|string',
+                'nombre_tablero' => 'string|max:255',
                 'color_tablero' => 'nullable|string|max:50',
                 'estado_tablero' => 'nullable|string|max:50',
             ]);
@@ -86,10 +71,7 @@ class TableroController extends Controller
     public function show(Tablero $tablero)
     {
         try {
-            // Convertir imagen a URL completa si existe
-            if ($tablero->imagen_tablero) {
-                $tablero->imagen_tablero = url('storage/' . $tablero->imagen_tablero);
-            }
+
 
             return response()->json([
                 'code' => 200,
@@ -111,8 +93,7 @@ class TableroController extends Controller
         try {
             // Validar los datos
             $validacion = Validator::make($request->all(), [
-                'nombre_tablero' => 'sometimes|required|string|max:255',
-                'descripcion_tablero' => 'nullable|string',
+                'nombre_tablero' => 'string|max:255',
                 'color_tablero' => 'nullable|string|max:50',
                 'estado_tablero' => 'nullable|string|max:50',
             ]);

@@ -13,15 +13,16 @@ class ColumnaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Columna::query()->with('tareas');
-
-        // Filtrar por tablero si se proporciona
+        $query = Columna::query()
+            ->with('tareas')
+            ->orderBy('posicion', 'asc');
+    
         if ($request->has('id_tablero')) {
             $query->where('id_tablero', $request->id_tablero);
         }
-
-        $columnas = $query->orderBy('posicion')->get();
-
+    
+        $columnas = $query->get();
+    
         if ($columnas->isEmpty()) {
             return response()->json([
                 'success' => true,
@@ -29,11 +30,32 @@ class ColumnaController extends Controller
                 'data' => [],
             ], 200);
         }
-
+    
         return response()->json([
             'success' => true,
             'message' => 'Listado de columnas obtenido correctamente',
-            'data' => $columnas,
+            'data' => $columnas->map(function($columna) {
+                return [
+                    'id_columna' => $columna->id_columna,
+                    'nombre_columna' => $columna->nombre_columna,
+                    'posicion' => $columna->posicion,
+                    'id_tablero' => $columna->id_tablero,
+                    'tareas' => $columna->tareas->map(function($tarea) {
+                        return [
+                            'id_tarea' => $tarea->id_tarea,
+                            'nombre_tarea' => $tarea->nombre_tarea,
+                            'descripcion_tarea' => $tarea->descripcion_tarea,
+                            'fecha_asignacion' => $tarea->fecha_asignacion,
+                            'fecha_limite' => $tarea->fecha_limite,
+                            'asignado_por' => $tarea->asignado_por,
+                            'asignado_a' => $tarea->asignado_a,
+                            'porcentaje_avance' => $tarea->porcentaje_avance,
+                            'prioridad' => $tarea->prioridad,
+                            'id_columna' => $tarea->id_columna
+                        ];
+                    })
+                ];
+            })
         ], 200);
     }
 
@@ -43,7 +65,7 @@ class ColumnaController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'nombre_columna' => ['required', 'string', 'max:255'],
+            'nombre_columna' => ['string', 'max:255'],
             'posicion' => ['nullable', 'integer'],
             'id_tablero' => ['required', 'integer', 'exists:tablero,id_tablero'],
         ]);
@@ -83,9 +105,9 @@ class ColumnaController extends Controller
     public function update(Request $request, Columna $columna)
     {
         $data = $request->validate([
-            'nombre_columna' => ['sometimes', 'required', 'string', 'max:255'],
-            'posicion' => ['sometimes', 'nullable', 'integer'],
-            'id_tablero' => ['sometimes', 'required', 'integer', 'exists:tablero,id_tablero'],
+            'nombre_columna' => ['string', 'max:255'],
+            'posicion' => ['nullable', 'integer'],
+            'id_tablero' => ['required', 'integer', 'exists:tablero,id_tablero'],
         ]);
 
         $columna->update($data);

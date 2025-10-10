@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id('id_tarea');
             $table->string('nombre_tarea');
             $table->text('descripcion_tarea')->nullable();
-            $table->date('fecha_asignacion');
             $table->date('fecha_limite');
             $table->string('asignado_por');
             $table->string('asignado_a');

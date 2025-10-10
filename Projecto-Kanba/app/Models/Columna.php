@@ -48,6 +48,6 @@ class Columna extends Model
      */
     public function tareas(): HasMany
     {
-        return $this->hasMany(Tarea::class, 'id_columna', 'id_columna');
+        return $this->hasMany(Tarea::class, 'id_columna');
     }
 }

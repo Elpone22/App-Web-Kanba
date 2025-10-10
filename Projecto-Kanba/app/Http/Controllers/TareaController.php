@@ -40,7 +40,6 @@ class TareaController extends Controller
         $data = $request->validate([
             'nombre_tarea' => ['required', 'string', 'max:255'],
             'descripcion_tarea' => ['nullable', 'string'],
-            'fecha_asignacion' => ['required', 'date'],
             'fecha_limite' => ['required', 'date', 'after_or_equal:fecha_asignacion'],
             'asignado_por' => ['required', 'string', 'max:255'],
             'asignado_a' => ['required', 'string', 'max:255'],

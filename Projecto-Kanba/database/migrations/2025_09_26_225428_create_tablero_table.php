@@ -15,7 +15,6 @@ return new class extends Migration
         Schema::create('tablero', function (Blueprint $table) {
             $table->id('id_tablero');
             $table->string('nombre_tablero');
-            $table->string('descripcion_tablero');
             $table->string('color_tablero');
             $table->string('estado_tablero');
             $table->timestamps();
